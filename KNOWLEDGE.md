@@ -11,6 +11,7 @@
   `change_quantity` атомарный.
 - `bot/handlers` — start, warehouses, products (добавление/редактирование, FSM в `states.py`), expiry, group.
   Хаб — `common.replace_message` (текст редактирует, фото заменяет новым сообщением).
+- Кнопка «🔄 Синк» в личном списке товаров (`ProdCb(action="sync")`, `products.cb_sync`) перечитывает склад из базы — видны товары, добавленные другими участниками; `replace_message` возвращает False, если менять нечего (ответ «Уже актуально»). В группах аналог — 🔄 в `chat_products_kb`.
 - `bot/services/barcode.py` — штрихкоды (EAN/UPC, GS1/DataMatrix/«Честный ЗНАК»), поиск в Open Food Facts.
 - `bot/services/dates_ocr.py` — RapidOCR (укр/рус), даты изготовления/годности; `warmup` грузит модели при старте.
 - FSM в `MemoryStorage` — незаконченные диалоги теряются при перезапуске.

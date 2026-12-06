@@ -13,20 +13,21 @@ from bot.db.models import Product
 CAPTION_LIMIT = 1024
 
 
-async def replace_message(message: Message, text: str, markup: InlineKeyboardMarkup | None = None) -> None:
+async def replace_message(message: Message, text: str, markup: InlineKeyboardMarkup | None = None) -> bool:
     """Редактирует текстовое сообщение, а сообщение с фото заменяет новым."""
     if message.text is not None:
         try:
             await message.edit_text(text, reply_markup=markup)
-            return
+            return True
         except TelegramBadRequest as e:
             if "message is not modified" in str(e):
-                return
+                return False
     try:
         await message.delete()
     except TelegramBadRequest:
         pass
     await message.answer(text, reply_markup=markup)
+    return True
 
 
 async def render_products(

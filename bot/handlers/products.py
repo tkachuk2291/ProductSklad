@@ -45,6 +45,14 @@ async def cb_list(callback: CallbackQuery, callback_data: kb.ProdCb, session: As
     await callback.answer()
 
 
+@router.callback_query(kb.ProdCb.filter(F.action == "sync"))
+async def cb_sync(callback: CallbackQuery, callback_data: kb.ProdCb, session: AsyncSession, config: Config):
+    session.expire_all()
+    text, markup = await render_products(session, callback.from_user.id, config.page_size, callback_data.page)
+    changed = await replace_message(callback.message, text, markup)
+    await callback.answer("🔄 Обновлено" if changed else "✅ Уже актуально")
+
+
 @router.callback_query(kb.ProdCb.filter(F.action == "view"))
 async def cb_view(callback: CallbackQuery, callback_data: kb.ProdCb, session: AsyncSession):
     product = await repo.get_product(session, callback.from_user.id, callback_data.id)

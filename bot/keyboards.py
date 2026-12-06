@@ -146,6 +146,7 @@ def products_kb(products: list[Product], wh_id: int, page: int, has_next: bool) 
     nav = InlineKeyboardBuilder()
     if page > 0:
         nav.button(text="◀️", callback_data=ProdCb(action="list", page=page - 1))
+    nav.button(text="🔄 Синк", callback_data=ProdCb(action="sync", page=page))
     if has_next:
         nav.button(text="▶️", callback_data=ProdCb(action="list", page=page + 1))
     kb.attach(nav)

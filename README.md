@@ -2,6 +2,8 @@
 
 Telegram bot for tracking products in warehouses with expiry dates. Warehouses can be shared with other people through an invite link.
 
+**Try it:** [@product_sklad_bot](https://t.me/product_sklad_bot) — create a warehouse and add a product by barcode photo. Demo mode gives new users a limited number of messages a day.
+
 ## Features
 
 - **Warehouses** with shared access via invite link.

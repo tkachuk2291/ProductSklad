@@ -1,9 +1,13 @@
 """Распознавание дат изготовления и годности с фото упаковки (локальный OCR, без внешних API)."""
 import calendar
+import ctypes
+import gc
 import io
 import logging
+import os
 import re
 import threading
+import time
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -14,12 +18,30 @@ log = logging.getLogger(__name__)
 
 _engine = None
 _engine_lock = threading.Lock()
+IDLE_MINUTES = float(os.getenv("OCR_IDLE_MINUTES", "10"))
+_last_used = 0.0
+
+
+def unload_if_idle() -> bool:
+    """Выгружает OCR из памяти после OCR_IDLE_MINUTES без фото; на следующем фото он загрузится снова."""
+    global _engine
+    with _engine_lock:
+        if IDLE_MINUTES <= 0 or _engine is None or time.time() - _last_used < IDLE_MINUTES * 60:
+            return False
+        _engine = None
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:
+        pass
+    return True
 
 
 def get_engine():
-    """RapidOCR с моделью для восточнославянских языков (укр/рус). Грузится один раз."""
-    global _engine
+    """RapidOCR с моделью для восточнославянских языков (укр/рус). Грузится по требованию."""
+    global _engine, _last_used
     with _engine_lock:
+        _last_used = time.time()
         if _engine is None:
             from rapidocr import LangRec, ModelType, OCRVersion, RapidOCR
 

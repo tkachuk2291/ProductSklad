@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
@@ -13,6 +14,14 @@ from bot.handlers import expiry, group, products, start, warehouses
 from bot.middlewares import DbSessionMiddleware
 from bot.demo_gate import DemoMiddleware
 from bot.services import dates_ocr
+
+
+async def ocr_unloader() -> None:
+    """OCR грузится на первом фото и выгружается после простоя, чтобы не держать память."""
+    while True:
+        await asyncio.sleep(60)
+        if await asyncio.to_thread(dates_ocr.unload_if_idle):
+            logging.getLogger("ocr").info("OCR unloaded after idle", extra={"idle_minutes": dates_ocr.IDLE_MINUTES})
 
 
 async def main() -> None:
@@ -41,7 +50,7 @@ async def main() -> None:
         BotCommand(command="sklad", description="Склады и товары"),
     ])
 
-    warmup = asyncio.create_task(asyncio.to_thread(dates_ocr.warmup))
+    warmup = asyncio.create_task(ocr_unloader())
 
     try:
         await dp.start_polling(bot)

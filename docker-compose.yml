@@ -8,8 +8,10 @@ services:
       BOT_TOKEN: ${BOT_TOKEN:?Укажи BOT_TOKEN в переменных окружения стека}
       PAGE_SIZE: ${PAGE_SIZE:-10}
       TZ: ${TZ:-Europe/Kyiv}
+      ALLOWED_IDS: ${ALLOWED_IDS:-}
     volumes:
       - sklad_data:/app/data
+      - ${ACCESS_DIR:-./access}:/access:ro
     logging:
       driver: json-file
       options:

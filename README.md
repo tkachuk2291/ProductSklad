@@ -27,6 +27,8 @@ Python 3.12, aiogram 3 (FSM, callback factories, middlewares), SQLAlchemy 2 (asy
    | `BOT_TOKEN` | Telegram bot token |
    | `DATABASE_URL` | default `sqlite+aiosqlite:///warehouse.db` |
    | `PAGE_SIZE` | items per page, default 10 |
+   | `ALLOWED_IDS` | Telegram ids with unlimited access |
+   | `ACCESS_DIR` | folder with `ProductSklad.json` (whitelist and demo limits), default `./access` |
 
 3. Start:
 
@@ -35,7 +37,21 @@ Python 3.12, aiogram 3 (FSM, callback factories, middlewares), SQLAlchemy 2 (asy
    python main.py
    ```
 
-   or with Docker: `docker compose up -d --build` (the database lives in the `sklad_data` volume).
+   or with Docker: `docker compose --env-file .env up -d --build` (the database lives in the `sklad_data` volume).
+
+## Access and demo limits
+
+Optional file `access/ProductSklad.json` (on the author's server AdminBot writes it from its Mini App):
+
+```json
+{"allowed": [123456789], "denied": [], "demo": {"enabled": true, "limit": 10}, "bonus": {}}
+```
+
+- `ALLOWED_IDS` and `allowed` — no limits.
+- `demo.enabled: true` — everyone else may send `limit` messages a day (Kyiv time); button presses are free.
+  After that the bot answers "the demo limit for today is over" and the owner gets a request for unlimited access.
+- `bonus` — extra messages for today: `{"123456789": {"day": "2026-12-16", "n": 10}}`.
+- No file or `demo.enabled: false` — the bot is open to everyone, as before.
 
 The OCR models are downloaded on the first build or start. There are no database migrations: new columns are added on startup (`_add_missing_columns`). Dialog state is kept in memory, so unfinished dialogs are lost on restart.
 
@@ -47,6 +63,7 @@ bot/config.py        settings
 bot/db/              SQLAlchemy models, repository, session
 bot/handlers/        start, warehouses, products, expiry, group
 bot/services/        barcode.py (barcode + Open Food Facts), dates_ocr.py (date OCR)
+bot/demo_gate.py     demo quota middleware, bot/demo.py — daily counter
 bot/states.py        FSM states
 bot/keyboards.py     inline keyboards and callback data
 ```

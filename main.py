@@ -11,6 +11,7 @@ from bot.db.session import create_engine, init_db
 from bot.logsetup import aiogram_middleware, setup_logging, watch_loop
 from bot.handlers import expiry, group, products, start, warehouses
 from bot.middlewares import DbSessionMiddleware
+from bot.demo_gate import DemoMiddleware
 from bot.services import dates_ocr
 
 
@@ -26,6 +27,7 @@ async def main() -> None:
     dp = Dispatcher(storage=MemoryStorage(), config=config)
     dp.update.outer_middleware(aiogram_middleware())
     dp.update.outer_middleware(DbSessionMiddleware(session_pool))
+    dp.message.outer_middleware(DemoMiddleware())
     dp.include_routers(start.router, warehouses.router, products.router, expiry.router, group.router)
 
     await bot.set_my_commands(scope=BotCommandScopeAllPrivateChats(), commands=[

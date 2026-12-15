@@ -5,3 +5,9 @@ __pycache__/
 .idea/
 
 /graft/
+
+# local tooling and runtime folders
+.claude/
+.mcp.json
+.ignore
+access/
